@@ -1,0 +1,1088 @@
+@using System
+@using System.Collections.Generic
+@using System.Linq
+@using Sandbox
+@using Sandbox.UI
+@namespace Sandbox
+
+@inherits PanelComponent
+
+
+
+<root class="hud-root">
+
+	<div class="top-bar">
+
+		<div class="money">${@Money}</div>
+
+		@if ( BankUnlocked )
+
+		{
+
+			<div class="bank">Bank ${@BankBalance}</div>
+
+		}
+
+		<div class="health">HP @HealthDisplay</div>
+
+		@if ( !string.IsNullOrEmpty( MenuToast ) )
+
+		{
+
+			<div class="toast">@MenuToast</div>
+
+		}
+
+	</div>
+
+
+
+	@if ( !MenuOpen )
+
+	{
+
+		<div class="hints">Q menu · 1/2/3 tools · V view · Esc closes menu · Hands: LMB raid · RMB shoot</div>
+
+		<div class="tool-strip">
+
+			<div class="tool-slot @(ActiveTool == PlayerToolMode.Hands ? "active" : "")" @onclick=@SelectHands>Hands</div>
+
+			<div class="tool-slot @(ActiveTool == PlayerToolMode.PhysGun ? "active" : "")" @onclick=@SelectPhysGun>Phys</div>
+
+			<div class="tool-slot @(ActiveTool == PlayerToolMode.ToolGun ? "active" : "")" @onclick=@SelectToolGun>Tool</div>
+
+		</div>
+
+	}
+
+
+
+	@if ( MenuOpen )
+
+	{
+
+		<div class="menu-panel">
+
+			@if ( MenuPage == GameMenuPage.Hub )
+
+			{
+
+				<div class="hub-menu">
+
+					<div class="title">BaseWars</div>
+
+					<div class="subtitle">Q — close · Esc also closes</div>
+
+					<div class="hub-items">
+
+						<div class="hub-item active" @onclick=@MenuGoSpawn>
+
+							<span class="name">Spawn</span>
+
+							<span class="hint">Defense props and turrets</span>
+
+						</div>
+
+						<div class="hub-item active" @onclick=@MenuGoShop>
+
+							<span class="name">Shop</span>
+
+							<span class="hint">Buy money printers (T1 $200)</span>
+
+						</div>
+
+						<div class="hub-item active" @onclick=@MenuGoResearch>
+
+							<span class="name">Research</span>
+
+							<span class="hint">Unlock tiers</span>
+
+						</div>
+
+						<div class="hub-item active" @onclick=@MenuGoWeapons>
+
+							<span class="name">Weapons</span>
+
+							<span class="hint">Equip loadout</span>
+
+						</div>
+
+						@if ( BankUnlocked )
+
+						{
+
+							<div class="hub-item active" @onclick=@MenuGoBank>
+
+								<span class="name">Bank</span>
+
+								<span class="hint">Safe storage · ${@BankBalance}</span>
+
+							</div>
+
+						}
+
+						<div class="hub-item active" @onclick=@MenuGoBase>
+
+							<span class="name">Base</span>
+
+							<span class="hint">@OwnedCount / @MaxProps entities</span>
+
+						</div>
+
+						<div class="hub-item active" @onclick=@MenuGoSettings>
+
+							<span class="name">Settings</span>
+
+							<span class="hint">Controls</span>
+
+						</div>
+
+					</div>
+
+					<div class="shop-preview">
+
+						<div class="category">Quick buy — Printers</div>
+
+						<div class="item affordable" @onclick=@BuyPrinter1>
+
+							<span class="name">Money Printer (T1) — $200</span>
+
+						</div>
+
+					</div>
+
+				</div>
+
+			}
+
+			else if ( MenuPage == GameMenuPage.Spawn )
+
+			{
+
+				<div class="spawn-menu">
+
+					<div class="menu-header">
+
+						<div class="back" @onclick=@MenuGoHub>← Hub</div>
+
+						<div class="title">Spawn</div>
+
+					</div>
+
+					<div class="category">Defense</div>
+
+					<div class="item affordable" @onclick=@BuyProp1>
+
+						<span class="name">Defense Prop (T1)</span>
+
+						<span class="meta">T1 · 250 HP · $100</span>
+
+					</div>
+
+					<div class="item unaffordable" @onclick=@BuyProp2>
+
+						<span class="name">Defense Prop (T2)</span>
+
+						<span class="meta">T2 · 500 HP · $350</span>
+
+					</div>
+
+					<div class="item unaffordable" @onclick=@BuyProp3>
+
+						<span class="name">Defense Prop (T3)</span>
+
+						<span class="meta">T3 · 1000 HP · $900</span>
+
+					</div>
+
+					<div class="category">Turrets</div>
+
+					<div class="item unaffordable" @onclick=@BuyTurret1>
+
+						<span class="name">Defense Turret (T1)</span>
+
+						<span class="meta">T1 · 400 HP · $500</span>
+
+					</div>
+
+					<div class="item unaffordable" @onclick=@BuyTurret2>
+
+						<span class="name">Defense Turret (T2)</span>
+
+						<span class="meta">T2 · 800 HP · $1200</span>
+
+					</div>
+
+					<div class="item unaffordable" @onclick=@BuyTurret3>
+
+						<span class="name">Defense Turret (T3)</span>
+
+						<span class="meta">T3 · 1500 HP · $2500</span>
+
+					</div>
+
+					<div class="category">Sandbox test</div>
+
+					<div class="item affordable" @onclick=@BuyTestBox>
+
+						<span class="name">Test Box</span>
+
+						<span class="meta">Physics sandbox · $25</span>
+
+					</div>
+
+					<div class="item affordable" @onclick=@BuyTestCrate>
+
+						<span class="name">Test Crate</span>
+
+						<span class="meta">Larger collider · $50</span>
+
+					</div>
+
+					<div class="item affordable" @onclick=@BuyTestPlank>
+
+						<span class="name">Test Plank</span>
+
+						<span class="meta">Flat prop · $35</span>
+
+					</div>
+
+					@if ( CustomSpawnSlotCount > 0 )
+
+					{
+
+						<div class="category">Custom</div>
+
+					}
+
+					@if ( ShowCustomSpawn0 )
+
+					{
+
+						<div class="item affordable" @onclick=@BuyCustomSpawn0>
+
+							<span class="name">@CustomSpawnName0</span>
+
+						</div>
+
+					}
+
+					@if ( ShowCustomSpawn1 )
+
+					{
+
+						<div class="item affordable" @onclick=@BuyCustomSpawn1>
+
+							<span class="name">@CustomSpawnName1</span>
+
+						</div>
+
+					}
+
+					@if ( ShowCustomSpawn2 )
+
+					{
+
+						<div class="item affordable" @onclick=@BuyCustomSpawn2>
+
+							<span class="name">@CustomSpawnName2</span>
+
+						</div>
+
+					}
+
+					@if ( ShowCustomSpawn3 )
+
+					{
+
+						<div class="item affordable" @onclick=@BuyCustomSpawn3>
+
+							<span class="name">@CustomSpawnName3</span>
+
+						</div>
+
+					}
+
+				</div>
+
+			}
+
+			else if ( MenuPage == GameMenuPage.Shop )
+
+			{
+
+				<div class="spawn-menu">
+
+					<div class="menu-header">
+
+						<div class="back" @onclick=@MenuGoHub>← Hub</div>
+
+						<div class="title">Shop — Printers</div>
+
+					</div>
+
+					<div class="info-line">Click a printer to buy. A colored box spawns in front of you.</div>
+
+					<div class="item affordable" @onclick=@BuyPrinter1>
+
+						<span class="name">Money Printer (T1)</span>
+
+						<span class="meta">Tier 1 · $5/10s · $200</span>
+
+					</div>
+
+					<div class="item unaffordable" @onclick=@BuyPrinter2>
+
+						<span class="name">Money Printer (T2)</span>
+
+						<span class="meta">Tier 2 · $12/10s · $600 · research required</span>
+
+					</div>
+
+					<div class="item unaffordable" @onclick=@BuyPrinter3>
+
+						<span class="name">Money Printer (T3)</span>
+
+						<span class="meta">Tier 3 · $25/10s · $1500 · research required</span>
+
+					</div>
+
+					@if ( ShowCustomShop0 )
+
+					{
+
+						<div class="item affordable" @onclick=@BuyCustomShop0>
+
+							<span class="name">@CustomShopName0</span>
+
+						</div>
+
+					}
+
+					@if ( ShowCustomShop1 )
+
+					{
+
+						<div class="item affordable" @onclick=@BuyCustomShop1>
+
+							<span class="name">@CustomShopName1</span>
+
+						</div>
+
+					}
+
+				</div>
+
+			}
+
+			else if ( MenuPage == GameMenuPage.Bank )
+
+			{
+
+				<div class="spawn-menu">
+
+					<div class="menu-header">
+
+						<div class="back" @onclick=@MenuGoHub>← Hub</div>
+
+						<div class="title">Bank</div>
+
+					</div>
+
+					<div class="info-line">Wallet: $@Money</div>
+
+					<div class="info-line">Bank (safe): $@BankBalance</div>
+
+					<div class="item affordable" @onclick=@DepositAll>Deposit all</div>
+
+					<div class="item affordable" @onclick=@Deposit100>Deposit $100</div>
+
+					<div class="item affordable" @onclick=@WithdrawAll>Withdraw all</div>
+
+				</div>
+
+			}
+
+			else if ( MenuPage == GameMenuPage.Research )
+
+			{
+
+				<div class="spawn-menu">
+
+					<div class="menu-header">
+
+						<div class="back" @onclick=@MenuGoHub>← Hub</div>
+
+						<div class="title">Research</div>
+
+					</div>
+
+					<div class="item" @onclick=@ResearchPrinter2>
+
+						<span class="name">Printer Tier 2</span>
+
+						<span class="meta">$300 · 30s</span>
+
+					</div>
+
+					<div class="item" @onclick=@ResearchPrinter3>
+
+						<span class="name">Printer Tier 3</span>
+
+						<span class="meta">$800 · 60s</span>
+
+					</div>
+
+					<div class="item" @onclick=@ResearchBank>
+
+						<span class="name">Personal Bank</span>
+
+						<span class="meta">$500 · 45s</span>
+
+					</div>
+
+					<div class="item" @onclick=@ResearchPistol>
+
+						<span class="name">Basic Pistol</span>
+
+						<span class="meta">$200 · 20s</span>
+
+					</div>
+
+				</div>
+
+			}
+
+			else if ( MenuPage == GameMenuPage.Weapons )
+
+			{
+
+				<div class="spawn-menu">
+
+					<div class="menu-header">
+
+						<div class="back" @onclick=@MenuGoHub>← Hub</div>
+
+						<div class="title">Weapons</div>
+
+					</div>
+
+					<div class="item affordable">
+
+						<span class="name">Crowbar (Raid)</span>
+
+						<span class="meta buy-link" @onclick=@EquipCrowbar>Equip</span>
+
+					</div>
+
+					<div class="item affordable">
+
+						<span class="name">Lockpick — $150</span>
+
+						<span class="meta buy-link" @onclick=@EquipLockpick>Equip</span>
+
+					</div>
+
+					<div class="item affordable">
+
+						<span class="name">Pistol — $250</span>
+
+						<span class="meta buy-link" @onclick=@BuyPistol>Buy</span>
+
+						<span class="meta buy-link" @onclick=@EquipPistol>Equip</span>
+
+					</div>
+
+					<div class="item affordable">
+
+						<span class="name">SMG — $600</span>
+
+						<span class="meta buy-link" @onclick=@BuySmg>Buy</span>
+
+						<span class="meta buy-link" @onclick=@EquipSmg>Equip</span>
+
+					</div>
+
+				</div>
+
+			}
+
+			else if ( MenuPage == GameMenuPage.Base )
+
+			{
+
+				<div class="spawn-menu">
+
+					<div class="menu-header">
+
+						<div class="back" @onclick=@MenuGoHub>← Hub</div>
+
+						<div class="title">Base</div>
+
+					</div>
+
+					<div class="info-line">Owned entities: @OwnedCount / @MaxProps</div>
+
+					<div class="info-line">Collect cash from printers on the ground. Research Bank to protect savings.</div>
+
+				</div>
+
+			}
+
+			else if ( MenuPage == GameMenuPage.Settings )
+
+			{
+
+				<div class="spawn-menu">
+
+					<div class="menu-header">
+
+						<div class="back" @onclick=@MenuGoHub>← Hub</div>
+
+						<div class="title">Settings</div>
+
+					</div>
+
+					<div class="info-line">Q — Hub menu</div>
+
+					<div class="info-line">V — Toggle first / third person</div>
+
+					<div class="info-line">1 Hands · 2 PhysGun · 3 ToolGun · Scroll / Mouse4-5 cycle</div>
+
+					<div class="info-line">Hands — LMB raid · RMB shoot</div>
+
+					<div class="info-line">PhysGun — Hold LMB to grab props</div>
+
+					<div class="info-line">ToolGun — LMB freeze · RMB unfreeze</div>
+
+				</div>
+
+			}
+
+		</div>
+
+	}
+
+</root>
+
+
+
+@code
+
+{
+
+	PlayerStats LocalStats => PlayerStats.Local;
+
+	int Money => LocalStats?.Money ?? 0;
+
+	int BankBalance => LocalStats?.Components.Get<PlayerBankBalance>()?.BankBalance ?? 0;
+
+	bool BankUnlocked => LocalStats is not null && PlayerBankBalance.IsBankUnlocked( LocalStats );
+
+	string HealthDisplay => LocalStats is null ? "—" : $"{(int)LocalStats.Health}/{(int)LocalStats.MaxHealth}";
+
+	int OwnedCount => LocalStats is not null && GameManager.Instance is not null
+
+		? GameManager.Instance.CountOwnedProps( LocalStats.Network.OwnerId )
+
+		: 0;
+
+	int MaxProps => GameManager.Instance?.MaxPropsPerPlayer ?? 32;
+
+	PlayerToolMode ActiveTool => LocalStats?.Components.Get<PlayerToolSelector>()?.ActiveTool ?? PlayerToolMode.Hands;
+
+	int CustomSpawnSlotCount => PropRegistry.CustomSpawnCount;
+
+	bool ShowCustomSpawn0 => CustomSpawnSlotCount > 0;
+	bool ShowCustomSpawn1 => CustomSpawnSlotCount > 1;
+	bool ShowCustomSpawn2 => CustomSpawnSlotCount > 2;
+	bool ShowCustomSpawn3 => CustomSpawnSlotCount > 3;
+
+	string CustomSpawnName0 => PropRegistry.GetCustomSpawnLabel( 0 );
+	string CustomSpawnName1 => PropRegistry.GetCustomSpawnLabel( 1 );
+	string CustomSpawnName2 => PropRegistry.GetCustomSpawnLabel( 2 );
+	string CustomSpawnName3 => PropRegistry.GetCustomSpawnLabel( 3 );
+
+	bool ShowCustomShop0 => PropRegistry.CustomShopCount > 0;
+	bool ShowCustomShop1 => PropRegistry.CustomShopCount > 1;
+
+	string CustomShopName0 => PropRegistry.GetCustomShopLabel( 0 );
+	string CustomShopName1 => PropRegistry.GetCustomShopLabel( 1 );
+
+	GameMenuHost Menu => GameMenuHost.Instance;
+
+	bool MenuOpen => Menu?.IsOpen ?? false;
+
+	GameMenuPage MenuPage => Menu?.Page ?? GameMenuPage.Hub;
+
+	string MenuToast => Menu?.ToastMessage ?? "";
+
+
+
+	GameMenuHost _menuHookedHost;
+
+
+
+	protected override void OnEnabled()
+
+	{
+
+		base.OnEnabled();
+
+		EnsureMenuHook();
+
+		PlayerToolSelector.Changed += OnToolChanged;
+
+	}
+
+
+
+	protected override void OnDisabled()
+
+	{
+
+		UnhookMenu();
+
+		PlayerToolSelector.Changed -= OnToolChanged;
+
+		base.OnDisabled();
+
+	}
+
+
+
+	protected override void OnUpdate()
+
+	{
+
+		if ( MenuOpen )
+
+			EnsureMenuHook();
+
+	}
+
+
+
+	void OnToolChanged( PlayerToolMode mode ) => StateHasChanged();
+
+
+
+	void EnsureMenuHook()
+
+	{
+
+		var host = GameMenuHost.Instance;
+
+		if ( host is null || host == _menuHookedHost )
+
+			return;
+
+		UnhookMenu();
+
+		host.Changed += OnMenuChanged;
+
+		_menuHookedHost = host;
+
+	}
+
+
+
+	void UnhookMenu()
+
+	{
+
+		if ( _menuHookedHost is null )
+
+			return;
+
+		_menuHookedHost.Changed -= OnMenuChanged;
+
+		_menuHookedHost = null;
+
+	}
+
+
+
+	void OnMenuChanged() => StateHasChanged();
+
+
+
+	void NavigateMenu( GameMenuPage page )
+
+	{
+
+		EnsureMenuHook();
+
+		var host = GameMenuHost.Instance;
+
+		if ( host is null )
+
+		{
+
+			GameMenu.NotifyToast( "Menu host missing — restart play" );
+
+			return;
+
+		}
+
+		host.GoTo( page );
+
+		StateHasChanged();
+
+	}
+
+
+
+	void MenuGoHub() => Menu?.BackToHub();
+
+	void MenuGoSpawn() => NavigateMenu( GameMenuPage.Spawn );
+
+	void MenuGoShop() => NavigateMenu( GameMenuPage.Shop );
+
+	void MenuGoResearch() => NavigateMenu( GameMenuPage.Research );
+
+	void MenuGoWeapons() => NavigateMenu( GameMenuPage.Weapons );
+
+	void MenuGoBank() => NavigateMenu( GameMenuPage.Bank );
+
+	void MenuGoBase() => NavigateMenu( GameMenuPage.Base );
+
+	void MenuGoSettings() => NavigateMenu( GameMenuPage.Settings );
+
+	void BuyPrinter1() => BuyPrinterById( "printer_tier1" );
+
+	void BuyPrinter2() => BuyPrinterById( "printer_tier2" );
+
+	void BuyPrinter3() => BuyPrinterById( "printer_tier3" );
+
+	void BuyProp1() => BuyPropById( "prop_tier1" );
+
+	void BuyProp2() => BuyPropById( "prop_tier2" );
+
+	void BuyProp3() => BuyPropById( "prop_tier3" );
+
+	void BuyTurret1() => BuyPropById( "turret_tier1" );
+
+	void BuyTurret2() => BuyPropById( "turret_tier2" );
+
+	void BuyTurret3() => BuyPropById( "turret_tier3" );
+
+	void BuyTestBox() => BuyPropById( "test_box" );
+
+	void BuyTestCrate() => BuyPropById( "test_crate" );
+
+	void BuyTestPlank() => BuyPropById( "test_plank" );
+
+	void BuyCustomSpawn0() => BuyCustomSpawnByIndex( 0 );
+
+	void BuyCustomSpawn1() => BuyCustomSpawnByIndex( 1 );
+
+	void BuyCustomSpawn2() => BuyCustomSpawnByIndex( 2 );
+
+	void BuyCustomSpawn3() => BuyCustomSpawnByIndex( 3 );
+
+	void BuyCustomShop0() => BuyCustomShopByIndex( 0 );
+
+	void BuyCustomShop1() => BuyCustomShopByIndex( 1 );
+
+	void BuyCustomSpawnByIndex( int index )
+	{
+		var id = PropRegistry.GetCustomSpawnId( index );
+		if ( string.IsNullOrEmpty( id ) )
+			return;
+
+		BuyPropById( id );
+	}
+
+	void BuyCustomShopByIndex( int index )
+	{
+		var id = PropRegistry.GetCustomShopId( index );
+		if ( string.IsNullOrEmpty( id ) )
+			return;
+
+		BuyPrinterById( id );
+	}
+
+	void BuyPropById( string id )
+	{
+		if ( !PropRegistry.TryGet( id, out var item ) )
+			return;
+
+		BuySpawn( item );
+	}
+
+	void SelectHands() => SelectTool( PlayerToolMode.Hands );
+
+	void SelectPhysGun() => SelectTool( PlayerToolMode.PhysGun );
+
+	void SelectToolGun() => SelectTool( PlayerToolMode.ToolGun );
+
+	void ResearchPrinter2() => StartResearch( "printer_tier2" );
+
+	void ResearchPrinter3() => StartResearch( "printer_tier3" );
+
+	void ResearchBank() => StartResearch( "money_bank" );
+
+	void ResearchPistol() => StartResearch( "pistol" );
+
+	void BuyPistol() => BuyWeapon( "pistol" );
+
+	void EquipPistol() => EquipWeapon( "pistol" );
+
+	void BuySmg() => BuyWeapon( "smg" );
+
+	void EquipSmg() => EquipWeapon( "smg" );
+
+	void EquipCrowbar() => EquipWeapon( "crowbar" );
+
+	void EquipLockpick() => EquipWeapon( "lockpick" );
+
+
+
+	string GetSpawnItemClass( PropDefinition item )
+
+	{
+
+		var stats = PlayerStats.Local;
+
+		if ( stats is null )
+
+			return "locked";
+
+
+
+		return PropPurchaseRules.CanPurchase( stats, item ) ? "affordable" : "locked";
+
+	}
+
+
+
+	string GetShopPrinterClass( PropDefinition item )
+
+	{
+
+		var stats = PlayerStats.Local;
+
+		if ( stats is null )
+
+			return "unaffordable";
+
+		if ( !PropPurchaseRules.HasValidPrefab( item ) )
+
+			return "unaffordable";
+
+		if ( !PropPurchaseRules.CanAfford( stats, item ) )
+
+			return "unaffordable";
+
+
+
+		if ( GameManager.Instance is not null && !GameManager.Instance.CanPlaceMore( stats.Network.OwnerId ) )
+
+			return "unaffordable";
+
+
+
+		return PropPurchaseRules.CanPurchase( stats, item ) ? "affordable" : "unaffordable";
+
+	}
+
+
+
+	string GetShopLockReason( PropDefinition item )
+
+	{
+
+		var stats = PlayerStats.Local;
+
+		if ( stats is null )
+
+			return "";
+
+
+
+		if ( GameManager.Instance is not null && !GameManager.Instance.CanPlaceMore( stats.Network.OwnerId ) )
+
+			return "Prop limit reached";
+
+
+
+		return PropPurchaseRules.GetLockReason( stats, item );
+
+	}
+
+
+
+	void BuySpawn( PropDefinition item )
+
+	{
+
+		if ( !PropPurchaseRules.CanPurchase( PlayerStats.Local, item ) )
+
+		{
+
+			GameMenu.NotifyToast( PropPurchaseRules.GetLockReason( PlayerStats.Local, item ) );
+
+			return;
+
+		}
+
+
+
+		PlayerStats.Local?.RequestBuy( item.Id );
+
+	}
+
+
+
+	void BuyPrinter( PropDefinition item )
+
+	{
+
+		var stats = PlayerStats.Local;
+
+		if ( stats is null )
+
+			return;
+
+
+
+		if ( GetShopPrinterClass( item ) != "affordable" )
+
+		{
+
+			GameMenu.NotifyToast( GetShopLockReason( item ) );
+
+			return;
+
+		}
+
+
+
+		stats.RequestBuy( item.Id );
+
+	}
+
+
+
+	void BuyPrinterById( string printerId )
+
+	{
+
+		Log.Info( $"GameHud: buy {printerId}" );
+
+		if ( !PropRegistry.TryGetDefinition( printerId, out var item ) )
+
+		{
+
+			GameMenu.NotifyToast( $"Unknown printer: {printerId}" );
+
+			return;
+
+		}
+
+
+
+		BuyPrinter( item );
+
+	}
+
+
+
+	void DepositAll()
+
+	{
+
+		PlayerStats.Local?.Components.Get<PlayerBankBalance>()?.RequestDepositAll();
+
+	}
+
+
+
+	void Deposit100()
+
+	{
+
+		PlayerStats.Local?.Components.Get<PlayerBankBalance>()?.RequestDeposit( 100 );
+
+	}
+
+
+
+	void WithdrawAll()
+
+	{
+
+		PlayerStats.Local?.Components.Get<PlayerBankBalance>()?.RequestWithdrawAll();
+
+	}
+
+
+
+	void BuyWeapon( string weaponId )
+
+	{
+
+		var stats = PlayerStats.Local;
+
+		if ( stats?.Components.TryGet<PlayerLoadout>( out var loadout ) == true )
+
+			loadout.RequestBuyWeapon( weaponId );
+
+	}
+
+
+
+	void EquipWeapon( string weaponId )
+
+	{
+
+		var stats = PlayerStats.Local;
+
+		if ( stats?.Components.TryGet<PlayerLoadout>( out var loadout ) == true )
+
+			loadout.RequestEquip( weaponId );
+
+	}
+
+
+
+	void StartResearch( string researchId )
+
+	{
+
+		var stats = PlayerStats.Local;
+
+		if ( stats?.Components.TryGet<PlayerResearch>( out var research ) == true )
+
+			research.RequestStartResearch( researchId );
+
+	}
+
+
+
+	void SelectTool( PlayerToolMode tool )
+	{
+		PlayerStats.Local?.Components.Get<PlayerToolSelector>()?.SetActiveTool( tool );
+	}
+
+	protected override int BuildHash()
+	{
+		var hash = new HashCode();
+		hash.Add( Money );
+		hash.Add( BankBalance );
+		hash.Add( BankUnlocked );
+		hash.Add( HealthDisplay );
+		hash.Add( MenuOpen );
+		hash.Add( MenuPage );
+		hash.Add( MenuToast );
+		hash.Add( OwnedCount );
+		hash.Add( ActiveTool );
+		hash.Add( PropRegistry.PrinterCount );
+		hash.Add( CustomSpawnSlotCount );
+		hash.Add( PropRegistry.CustomShopCount );
+		return hash.ToHashCode();
+	}
+
+}
+

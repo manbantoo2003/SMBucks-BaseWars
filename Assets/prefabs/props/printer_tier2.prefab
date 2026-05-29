@@ -1,0 +1,19 @@
+{
+  "RootObject": {
+    "__guid": "e5f6a7b8-c9d0-1234-ef02-345678901234",
+    "Name": "printer_tier2",
+    "Enabled": true,
+    "NetworkMode": 2,
+    "OwnerTransfer": 1,
+    "Components": [
+      { "__type": "Sandbox.ModelRenderer", "__enabled": true, "Model": "models/dev/box.vmdl", "RenderType": "On", "Tint": "0.2,0.85,0.5,1" },
+      { "__type": "Sandbox.BoxCollider", "__enabled": true, "Center": "0,0,24", "Scale": "48,48,48", "Static": false },
+      { "__type": "Sandbox.Rigidbody", "__enabled": true, "Gravity": true, "MotionEnabled": false, "LinearDamping": 0.2, "AngularDamping": 0.5 },
+      { "__type": "Sandbox.PlaceableProp", "__enabled": true },
+      { "__type": "Sandbox.MoneyPrinter", "__enabled": true }
+    ],
+    "Children": []
+  },
+  "ResourceVersion": 1,
+  "__version": 1
+}

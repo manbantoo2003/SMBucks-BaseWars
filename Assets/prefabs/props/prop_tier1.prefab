@@ -1,0 +1,54 @@
+{
+  "RootObject": {
+    "__guid": "b1000001-0001-4001-8001-000000000011",
+    "__version": 1,
+    "Flags": 0,
+    "Name": "prop_tier1",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "",
+    "Enabled": true,
+    "NetworkMode": 2,
+    "NetworkInterpolation": true,
+    "NetworkOrphaned": 0,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "Sandbox.ModelRenderer",
+        "__guid": "b2c3d4e5-f6a7-8901-bcde-f12345678901",
+        "__enabled": true,
+        "Model": "models/dev/box.vmdl",
+        "RenderType": "On",
+        "Tint": "0.4,0.55,0.85,1"
+      },
+      {
+        "__type": "Sandbox.BoxCollider",
+        "__guid": "c3d4e5f6-a7b8-9012-cdef-123456789012",
+        "__enabled": true,
+        "Center": "0,0,24",
+        "Scale": "48,48,48",
+        "Static": false
+      },
+      {
+        "__type": "Sandbox.Rigidbody",
+        "__guid": "e1f2a3b4-c5d6-4789-0123-456789abcdef",
+        "__enabled": true,
+        "Gravity": true,
+        "MotionEnabled": false,
+        "LinearDamping": 0.2,
+        "AngularDamping": 0.5
+      },
+      {
+        "__type": "Sandbox.PlaceableProp",
+        "__guid": "d4e5f6a7-b8c9-0123-def0-234567890123",
+        "__enabled": true
+      }
+    ],
+    "Children": []
+  },
+  "ShowInMenu": false,
+  "ResourceVersion": 1,
+  "__references": [],
+  "__version": 1
+}

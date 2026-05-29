@@ -1,0 +1,51 @@
+{
+  "RootObject": {
+    "__guid": "c1000001-0001-4001-8001-000000000010",
+    "__version": 1,
+    "Flags": 0,
+    "Name": "money_pickup",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "",
+    "Enabled": true,
+    "NetworkMode": 2,
+    "NetworkInterpolation": true,
+    "NetworkOrphaned": 0,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "Sandbox.ModelRenderer",
+        "__enabled": true,
+        "Model": "models/dev/box.vmdl",
+        "RenderType": "On",
+        "Tint": "0.35,0.9,0.4,1"
+      },
+      {
+        "__type": "Sandbox.SphereCollider",
+        "__enabled": true,
+        "Radius": 5,
+        "IsTrigger": false,
+        "Static": false
+      },
+      {
+        "__type": "Sandbox.Rigidbody",
+        "__enabled": true,
+        "Gravity": true,
+        "MotionEnabled": false,
+        "LinearDamping": 0.5,
+        "AngularDamping": 1,
+        "Gravity": false
+      },
+      {
+        "__type": "Sandbox.MoneyPickup",
+        "__enabled": true
+      }
+    ],
+    "Children": []
+  },
+  "ShowInMenu": false,
+  "ResourceVersion": 1,
+  "__references": [],
+  "__version": 1
+}

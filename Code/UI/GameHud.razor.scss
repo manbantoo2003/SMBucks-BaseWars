@@ -1,0 +1,223 @@
+GameHud, .hud-root
+{
+	position: absolute;
+	left: 0;
+	top: 0;
+	width: 100%;
+	height: 100%;
+	pointer-events: none;
+	background-color: transparent;
+	font-family: Poppins;
+	color: #fff;
+	text-shadow: 0 2px 4px rgba(0, 0, 0, 0.6);
+
+	.top-bar
+	{
+		position: absolute;
+		left: 24px;
+		top: 24px;
+		display: flex;
+		flex-direction: column;
+		gap: 6px;
+		pointer-events: none;
+
+		.money
+		{
+			font-size: 32px;
+			font-weight: 700;
+			color: #8fd694;
+		}
+
+		.bank
+		{
+			font-size: 16px;
+			font-weight: 600;
+			color: #8eb4ff;
+		}
+
+		.health
+		{
+			font-size: 18px;
+			font-weight: 600;
+		}
+
+		.toast
+		{
+			font-size: 14px;
+			color: #ffdd88;
+			margin-top: 4px;
+		}
+	}
+
+	.hints
+	{
+		position: absolute;
+		left: 24px;
+		bottom: 48px;
+		font-size: 13px;
+		opacity: 0.65;
+	}
+
+	.tool-strip
+	{
+		position: absolute;
+		left: 50%;
+		bottom: 24px;
+		transform: translateX(-50%);
+		display: flex;
+		gap: 8px;
+		// No pointer-events — keeps Mouse.Visibility Hidden so look works (use 1/2/3 keys).
+		pointer-events: none;
+
+		.tool-slot
+		{
+			padding: 6px 14px;
+			border-radius: 6px;
+			font-size: 13px;
+			font-weight: 600;
+			background-color: rgba(0, 0, 0, 0.45);
+			opacity: 0.55;
+
+			&:hover
+			{
+				opacity: 0.85;
+			}
+
+			&.active
+			{
+				opacity: 1;
+				background-color: rgba(90, 140, 255, 0.85);
+				box-shadow: 0 0 12px rgba(90, 140, 255, 0.6);
+			}
+		}
+	}
+
+	.menu-panel
+	{
+		position: absolute;
+		left: 24px;
+		top: 100px;
+		pointer-events: all;
+		max-height: 70%;
+		overflow-y: scroll;
+	}
+
+	.hub-menu, .spawn-menu
+	{
+		background-color: rgba(16, 20, 28, 0.94);
+		border-radius: 10px;
+		padding: 16px;
+		min-width: 340px;
+		border: 1px solid rgba(255, 255, 255, 0.08);
+	}
+
+	.hub-menu .title
+	{
+		font-size: 24px;
+		font-weight: 700;
+	}
+
+	.hub-menu .subtitle
+	{
+		font-size: 12px;
+		opacity: 0.55;
+		margin-bottom: 14px;
+	}
+
+	.shop-preview
+	{
+		margin-top: 12px;
+		padding-top: 12px;
+		border-top: 1px solid rgba(255, 255, 255, 0.1);
+	}
+
+	.hub-item
+	{
+		display: flex;
+		flex-direction: column;
+		padding: 12px 14px;
+		margin-bottom: 6px;
+		border-radius: 6px;
+		cursor: pointer;
+		background-color: rgba(255, 255, 255, 0.06);
+
+		&.active:hover
+		{
+			background-color: rgba(90, 140, 255, 0.35);
+		}
+
+		.name { font-size: 16px; font-weight: 600; }
+		.hint { font-size: 12px; opacity: 0.65; }
+	}
+
+	.menu-header
+	{
+		display: flex;
+		align-items: center;
+		gap: 12px;
+		margin-bottom: 12px;
+
+		.back
+		{
+			font-size: 13px;
+			opacity: 0.75;
+			cursor: pointer;
+
+			&:hover { opacity: 1; color: #8eb4ff; }
+		}
+
+		.title { font-size: 18px; font-weight: 600; }
+	}
+
+	.category
+	{
+		font-size: 12px;
+		text-transform: uppercase;
+		opacity: 0.5;
+		margin: 10px 0 6px;
+		letter-spacing: 0.05em;
+	}
+
+	.item
+	{
+		display: flex;
+		flex-direction: column;
+		padding: 8px 10px;
+		margin-bottom: 4px;
+		border-radius: 4px;
+		cursor: pointer;
+		background-color: rgba(255, 255, 255, 0.05);
+
+		&.affordable:hover
+		{
+			background-color: rgba(90, 140, 255, 0.35);
+		}
+
+		&.locked
+		{
+			opacity: 0.4;
+			cursor: default;
+		}
+
+		&.unaffordable
+		{
+			background-color: rgba(180, 60, 60, 0.25);
+			cursor: default;
+			opacity: 0.85;
+
+			.meta, .lock-reason { color: #e8a0a0; }
+		}
+
+		.name { font-weight: 600; }
+		.meta, .cost { font-size: 12px; opacity: 0.75; color: #8fd694; }
+		.lock-reason { font-size: 11px; opacity: 0.8; color: #e8a0a0; }
+		.buy-link { cursor: pointer; margin-right: 12px; color: #8eb4ff; }
+	}
+
+	.info-line
+	{
+		font-size: 14px;
+		margin-bottom: 8px;
+		opacity: 0.85;
+	}
+}

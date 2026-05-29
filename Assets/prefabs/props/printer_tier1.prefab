@@ -1,0 +1,59 @@
+{
+  "RootObject": {
+    "__guid": "e5f6a7b8-c9d0-1234-ef01-345678901234",
+    "__version": 1,
+    "Flags": 0,
+    "Name": "printer_tier1",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "",
+    "Enabled": true,
+    "NetworkMode": 2,
+    "NetworkInterpolation": true,
+    "NetworkOrphaned": 0,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "Sandbox.ModelRenderer",
+        "__guid": "f6a7b8c9-d0e1-2345-f012-456789012345",
+        "__enabled": true,
+        "Model": "models/dev/box.vmdl",
+        "RenderType": "On",
+        "Tint": "0.3,0.75,0.35,1"
+      },
+      {
+        "__type": "Sandbox.BoxCollider",
+        "__guid": "a7b8c9d0-e1f2-3456-0123-567890123456",
+        "__enabled": true,
+        "Center": "0,0,20",
+        "Scale": "40,40,40",
+        "Static": false
+      },
+      {
+        "__type": "Sandbox.Rigidbody",
+        "__guid": "d0e1f2a3-b4c5-4678-9012-345678901abc",
+        "__enabled": true,
+        "Gravity": true,
+        "MotionEnabled": false,
+        "LinearDamping": 0.2,
+        "AngularDamping": 0.5
+      },
+      {
+        "__type": "Sandbox.PlaceableProp",
+        "__guid": "c9d0e1f2-a3b4-4567-8901-234567890abc",
+        "__enabled": true
+      },
+      {
+        "__type": "Sandbox.MoneyPrinter",
+        "__guid": "b8c9d0e1-f2a3-4567-1234-678901234567",
+        "__enabled": true
+      }
+    ],
+    "Children": []
+  },
+  "ShowInMenu": false,
+  "ResourceVersion": 1,
+  "__references": [],
+  "__version": 1
+}
