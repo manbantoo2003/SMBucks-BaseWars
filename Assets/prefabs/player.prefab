@@ -230,6 +230,11 @@
         "__enabled": true
       },
       {
+        "__type": "Sandbox.PlayerTally",
+        "__guid": "11112222-3333-4444-5555-666677778810",
+        "__enabled": true
+      },
+      {
         "__type": "Sandbox.PlayerCitizenBody",
         "__guid": "11112222-3333-4444-5555-666677778806",
         "__enabled": true

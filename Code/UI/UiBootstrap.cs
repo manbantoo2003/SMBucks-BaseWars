@@ -1,10 +1,12 @@
 namespace Sandbox;
 
 /// <summary>
-/// Ensures the scene UI (ScreenPanel + GameHud) exists and is enabled at runtime.
+/// Ensures the scene UI (ScreenPanel + GameHud + scoreboard) exists and is enabled at runtime.
 /// </summary>
 public static class UiBootstrap
 {
+	const string TallyObjectName = "Tally";
+
 	public static void EnsureHud()
 	{
 		if ( !Game.IsPlaying )
@@ -29,7 +31,8 @@ public static class UiBootstrap
 		var hud = ui.Children.FirstOrDefault( c => c.Name == "HUD" );
 		if ( !hud.IsValid() )
 		{
-			hud = ui.Children.FirstOrDefault();
+			// Skip the scoreboard child — it owns its own panel and must not become the HUD.
+			hud = ui.Children.FirstOrDefault( c => c.Name != TallyObjectName );
 			if ( !hud.IsValid() )
 			{
 				Log.Warning( "UiBootstrap: UI object has no HUD child." );
@@ -43,5 +46,31 @@ public static class UiBootstrap
 			gameHud = hud.Components.Create<GameHud>();
 
 		gameHud.Enabled = true;
+
+		EnsureTallyBoard( ui );
+	}
+
+	/// <summary>
+	/// The scoreboard lives on its own child so it gets a root panel independent of the HUD.
+	/// basewars.scene ships one; this recreates it for scenes that do not.
+	/// </summary>
+	static void EnsureTallyBoard( GameObject ui )
+	{
+		var tally = ui.Children.FirstOrDefault( c => c.Name == TallyObjectName );
+		if ( !tally.IsValid() )
+		{
+			tally = new GameObject
+			{
+				Name = TallyObjectName,
+				Parent = ui
+			};
+		}
+
+		tally.Enabled = true;
+
+		if ( !tally.Components.TryGet<TallyBoardPanel>( out var panel ) )
+			panel = tally.Components.Create<TallyBoardPanel>();
+
+		panel.Enabled = true;
 	}
 }

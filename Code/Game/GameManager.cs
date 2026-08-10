@@ -48,6 +48,8 @@ public sealed class GameManager : Component
 		stats.Money = StartingMoney;
 		stats.Health = stats.MaxHealth;
 		stats.IsDead = false;
+
+		PlayerTally.For( stats )?.Reset( connection.DisplayName );
 	}
 
 	public void UnregisterPlayer( Connection connection )
@@ -155,6 +157,11 @@ public sealed class GameManager : Component
 
 			SpawnFromDefinition( definition, spawnTransform, connectionId );
 		}
+
+		PlayerTally.RecordSpent( stats, definition.Cost );
+
+		if ( definition.Category == PropCategory.Printer )
+			PlayerTally.RecordPrinterBought( stats );
 
 		Log.Info( $"Spawned {propId} T{definition.Tier} for {connection.DisplayName}" );
 	}
@@ -286,18 +293,20 @@ public sealed class GameManager : Component
 		if ( !PropRegistry.TryGet( prop.PropId, out var definition ) )
 			return;
 
+		var attacker = GetPlayer( attackerId );
+
+		// Counted before the reward check so zero-value props still show up as a raid.
+		PlayerTally.RecordRaid( attacker );
+
 		var reward = (int)(definition.Cost * RaidRewardPercent);
 		if ( ZoneManager.Instance is not null )
 			reward = ZoneManager.Instance.ApplyRaidBonus( reward );
 
-		if ( reward <= 0 )
-			return;
-
-		var attacker = GetPlayer( attackerId );
-		if ( attacker is null )
+		if ( reward <= 0 || attacker is null )
 			return;
 
 		AddMoney( attacker, reward );
+		PlayerTally.RecordEarned( attacker, reward );
 		GameMenu.NotifyToast( $"+${reward} raid reward" );
 	}
 
@@ -306,17 +315,25 @@ public sealed class GameManager : Component
 		if ( victim is null )
 			return;
 
+		PlayerTally.RecordDeath( victim );
+
+		var killer = killerId != Guid.Empty && killerId != victim.Network.OwnerId
+			? GetPlayer( killerId )
+			: null;
+
+		PlayerTally.RecordKill( killer );
+
 		var drop = (int)(victim.Money * DeathMoneyDropPercent);
-		if ( drop > 0 )
-		{
-			victim.Money = Math.Max( 0, victim.Money - drop );
-			if ( killerId != Guid.Empty && killerId != victim.Network.OwnerId )
-			{
-				var killer = GetPlayer( killerId );
-				if ( killer is not null )
-					AddMoney( killer, drop );
-			}
-		}
+		if ( drop <= 0 )
+			return;
+
+		victim.Money = Math.Max( 0, victim.Money - drop );
+
+		if ( killer is null )
+			return;
+
+		AddMoney( killer, drop );
+		PlayerTally.RecordEarned( killer, drop );
 	}
 
 	[Rpc.Host]
