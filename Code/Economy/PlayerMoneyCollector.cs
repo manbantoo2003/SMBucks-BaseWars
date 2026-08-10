@@ -53,6 +53,7 @@ public sealed class PlayerMoneyCollector : Component
 			var sourceOwner = pickup.SourceOwnerId;
 
 			GameManager.Instance?.AddMoney( stats, amount );
+			PlayerTally.RecordEarned( stats, amount );
 			pickup.GameObject.Destroy();
 
 			if ( sourceOwner != Guid.Empty && sourceOwner != collectorId )

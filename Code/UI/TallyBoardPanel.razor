@@ -1,0 +1,110 @@
+@using System
+@using System.Collections.Generic
+@using System.Linq
+@using Sandbox
+@using Sandbox.UI
+@namespace Sandbox
+
+@inherits PanelComponent
+
+<root class="tally-root">
+
+	@if ( Visible )
+	{
+		<div class="tally-panel">
+
+			<div class="tally-header">
+				<div class="title">Scoreboard</div>
+				<div class="subtitle">@HeaderSummary</div>
+			</div>
+
+			<div class="tally-row header">
+				<div class="col name">Player</div>
+				<div class="col num">K</div>
+				<div class="col num">D</div>
+				<div class="col num">K/D</div>
+				<div class="col num">Printers</div>
+				<div class="col num">Raids</div>
+				<div class="col money">Earned</div>
+				<div class="col money">Wallet</div>
+			</div>
+
+			@foreach ( var row in Rows )
+			{
+				<div class="tally-row @(row.IsLocal ? "local" : "") @(row.IsDead ? "dead" : "")">
+					<div class="col name">@row.Name</div>
+					<div class="col num">@row.Kills</div>
+					<div class="col num">@row.Deaths</div>
+					<div class="col num">@row.RatioDisplay</div>
+					<div class="col num">@row.PrintersLive</div>
+					<div class="col num">@row.PropsRaided</div>
+					<div class="col money">$@row.MoneyEarned</div>
+					<div class="col money">$@row.Wallet</div>
+				</div>
+			}
+
+			@if ( Rows.Count == 0 )
+			{
+				<div class="tally-empty">No players tracked yet.</div>
+			}
+
+		</div>
+	}
+
+</root>
+
+@code
+{
+	/// <summary>How often the snapshot is rebuilt while the board is held open.</summary>
+	const float RefreshInterval = 0.25f;
+
+	List<TallyRow> Rows { get; set; } = new();
+
+	bool Visible { get; set; }
+
+	string HeaderSummary => Rows.Count == 1
+		? "1 player · hold Tab"
+		: $"{Rows.Count} players · hold Tab";
+
+	TimeSince _timeSinceRefresh;
+
+	protected override void OnDisabled()
+	{
+		Visible = false;
+		Rows = new();
+
+		base.OnDisabled();
+	}
+
+	protected override void OnUpdate()
+	{
+		var wanted = Game.IsPlaying
+			&& Input.Down( "Score" )
+			&& !(GameMenuHost.Instance?.IsOpen ?? false);
+
+		if ( wanted != Visible )
+		{
+			Visible = wanted;
+
+			if ( Visible )
+				Refresh();
+			else
+				Rows = new();
+
+			StateHasChanged();
+			return;
+		}
+
+		if ( !Visible || _timeSinceRefresh < RefreshInterval )
+			return;
+
+		Refresh();
+		StateHasChanged();
+	}
+
+	void Refresh()
+	{
+		_timeSinceRefresh = 0;
+		Rows = TallyBoard.GetRows();
+	}
+}
